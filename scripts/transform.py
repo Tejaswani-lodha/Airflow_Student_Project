@@ -1,19 +1,22 @@
 
 import pandas as pd
+from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-def transform_data(df):
+def transform_data():
 
-    # Remove duplicate records
+    input_file = BASE_DIR / "data" / "processed" / "extracted_students.csv"
+    output_file = BASE_DIR / "data" / "processed" / "transformed_students.csv"
+
+    df = pd.read_csv(input_file)
+
     df = df.drop_duplicates()
-
-    # Handle missing values
     df = df.dropna(subset=["student_id", "student_name"])
 
     df["age"] = df["age"].fillna(df["age"].median())
     df["marks"] = df["marks"].fillna(df["marks"].mean())
 
-    # Create performance category
     def get_performance(marks):
         if marks >= 90:
             return "Excellent"
@@ -21,13 +24,17 @@ def transform_data(df):
             return "Good"
         elif marks >= 60:
             return "Average"
-        else:
-            return "Needs Improvement"
+        return "Needs Improvement"
 
     df["performance"] = df["marks"].apply(get_performance)
 
-    print("Data transformed successfully!")
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(output_file, index=False)
 
+    print("Data transformed successfully!")
     print(df)
 
     return df
+
+if __name__ == "__main__":
+    transform_data()

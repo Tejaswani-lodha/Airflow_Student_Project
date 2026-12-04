@@ -13,3 +13,7 @@ airflow/logs/
 Thumbs.db
 *.tmp
 *.log
+
+airflow_venv/
+*.save
+data/processed/

@@ -1,15 +1,25 @@
 
+import os
 import pandas as pd
-import getpass
+from pathlib import Path
 from sqlalchemy import create_engine, URL
 
-def load_data(df):
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-    password = getpass.getpass("Enter PostgreSQL password: ")
+def load_data():
+
+    input_file = BASE_DIR / "data" / "processed" / "transformed_students.csv"
+
+    password = os.environ.get("POSTGRES_PASSWORD")
+
+    if not password:
+        raise ValueError("POSTGRES_PASSWORD environment variable is missing")
+
+    df = pd.read_csv(input_file)
 
     connection_url = URL.create(
         drivername="postgresql+psycopg2",
-        username="postgres",
+        username="student_user",
         password=password,
         host="localhost",
         port=5432,
@@ -18,25 +28,16 @@ def load_data(df):
 
     engine = create_engine(connection_url)
 
-    df.to_sql(
-        "students",
-        engine,
-        if_exists="replace",
-        index=False
-    )
-
-    print("Data loaded successfully!")
-
-    engine.dispose()
-
+    try:
+        df.to_sql(
+            "students",
+            engine,
+            if_exists="replace",
+            index=False
+        )
+        print("Data loaded successfully!")
+    finally:
+        engine.dispose()
 
 if __name__ == "__main__":
-
-    from scripts.extract import extract_data
-    from scripts.transform import transform_data
-
-    df = extract_data()
-    df = transform_data(df)
-
-    load_data(df)
-
+    load_data()
